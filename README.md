@@ -33,11 +33,43 @@ Scripts in this project:
 |------|---------|
 | `flash/setup_env.sh` | Creates a local Python venv and installs **esptool**. |
 | `flash/download_tasmota.sh` | Downloads `tasmota.bin` from the official release channel ([OTA release](https://ota.tasmota.com/tasmota/release/tasmota.bin)). |
-| `flash/flash_xy_wfusb.sh` | Writes firmware to the ESP8266/8285 (default serial: `/dev/serial-ws6`; override as needed). |
-| `flash/apply_xy_wfusb_tasmota_api.sh` | After join to Wi‑Fi, applies module type, GPIO roles, and template via **Tasmota `/cm`** (see below). |
-| `flash/xy-wfusb-set-friendly-name.sh` | Sets **`FriendlyName1`** and **`DeviceName`**, then verifies both from **`Status 0`**. |
+| `flash/flash_xy_wfusb.sh` | Writes firmware to the ESP8266/8285 (prefers **`xy-wfusb-custom-tasmota-v1.0.bin`** if present). |
+| `flash/apply_xy_wfusb_tasmota_api.sh` | **Legacy:** HTTP API GPIO/template apply (not needed with custom firmware). |
+| `flash/xy-wfusb-set-friendly-name.sh` | Sets per-unit **`FriendlyName1`** / **`DeviceName`** (e.g. `XY-WFUSB3`). |
 
-Typical sequence:
+### Recommended: custom firmware (`xy-wfusb-custom-tasmota-v1.0.bin`)
+
+Build (Docker, no host packages):
+
+```bash
+cd tasmota-build
+./dockerbuild.sh          # once
+./indockerbuild.sh        # produces ../flash/xy-wfusb-custom-tasmota-v1.0.bin
+```
+
+**Baked into firmware (Tasmota v15.4.0 base, `user_config_override.h`):**
+
+| Setting | Value |
+|---------|--------|
+| Module / template | Generic **USER_TEMPLATE** (Blakadder XY-WFUSB, **Led1** on GPIO14) |
+| GPIO | Button1@4, Relay1@5, Led1@14, LedLink@16 |
+| FriendlyName default | `XY-WFUSB` |
+| Button hold | **10 s** (`KEY_HOLD_TIME` 100) |
+| Rule1 | Hold → `WifiConfig 2` (AP portal); boot → `WifiConfig 4` (retry) |
+| Wi‑Fi SSID | **Not baked** — join via Tasmota AP on first boot |
+
+Flash only (no `apply_xy_wfusb_tasmota_api.sh`):
+
+```bash
+cd flash
+./setup_env.sh            # once
+./flash_xy_wfusb.sh /dev/serial-ws6
+./xy-wfusb-set-friendly-name.sh <dhcp-ip> XY-WFUSB3   # optional per-unit label
+```
+
+Stock `tasmota.bin` fallback: `BIN=./tasmota.bin ./flash_xy_wfusb.sh` after `./download_tasmota.sh`.
+
+Typical sequence (legacy stock firmware):
 
 ```bash
 cd flash

@@ -26,7 +26,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 PORT="${1:-/dev/serial-ws6}"
-BIN="${BIN:-${SCRIPT_DIR}/tasmota.bin}"
+CUSTOM_BIN="${SCRIPT_DIR}/xy-wfusb-custom-tasmota-v1.0.bin"
+STOCK_BIN="${SCRIPT_DIR}/tasmota.bin"
+if [[ -z "${BIN:-}" ]]; then
+  if [[ -f "$CUSTOM_BIN" ]]; then
+    BIN="$CUSTOM_BIN"
+  else
+    BIN="$STOCK_BIN"
+  fi
+fi
 CHIP="${CHIP:-esp8266}"
 FLASH_SIZE="${FLASH_SIZE:-1MB}"
 FLASH_MODE="${FLASH_MODE:-dout}"
@@ -40,7 +48,9 @@ if [[ ! -f .venv/bin/activate ]]; then
 fi
 
 if [[ ! -f "$BIN" ]]; then
-  echo "Missing firmware: $BIN — run: ${SCRIPT_DIR}/download_tasmota.sh" >&2
+  echo "Missing firmware: $BIN" >&2
+  echo "  Custom: build ../tasmota-build/indockerbuild.sh" >&2
+  echo "  Stock:  run ${SCRIPT_DIR}/download_tasmota.sh" >&2
   exit 1
 fi
 

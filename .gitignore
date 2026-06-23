@@ -1,5 +1,6 @@
 flash/.venv/
 flash/tasmota.bin
+flash/xy-wfusb-custom-tasmota-v1.0.bin
 flash/__pycache__/
 *.pyc
 .DS_Store
