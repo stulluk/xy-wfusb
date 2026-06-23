@@ -7,7 +7,7 @@ cd "$SCRIPT_DIR"
 
 IMAGE="${TASMOTA_BUILD_IMAGE:-xy-wfusb-tasmota-builder:latest}"
 TASMOTA_TAG="${TASMOTA_TAG:-v15.4.0}"
-OUT_NAME="xy-wfusb-custom-tasmota-v1.0.bin"
+OUT_NAME="${TASMOTA_OUT_NAME:-xy-wfusb-custom-tasmota-v1.4.bin}"
 TASMOTA_DIR="$SCRIPT_DIR/Tasmota"
 OVERRIDE_SRC="$SCRIPT_DIR/user_config_override.h"
 OUTPUT_DIR="$SCRIPT_DIR/output"

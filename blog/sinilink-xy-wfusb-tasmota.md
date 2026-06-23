@@ -8,7 +8,7 @@ tags = [
     "sinilink",
     "home-automation",
 ]
-date = "2026-06-17"
+date = "2026-06-23"
 categories = [
     "home-automation",
 ]
@@ -85,6 +85,64 @@ Unit #1 joined my home SSID (**STEW-24**) and got DHCP (**192.168.1.169** in tha
 
 So I stopped relying on the browser for configuration and used **curl** and small shell scripts instead. This is normal on ESP8266-class hardware with the full Tasmota web UI — not a “wrong firmware version” issue.
 
+# Custom firmware v1.4 — defaults without curl scripts
+
+After bringing up several units with stock Tasmota + `apply_xy_wfusb_tasmota_api.sh`, I built a **custom Tasmota 15.4.0** image (`tasmota-build/user_config_override.h`, output **`xy-wfusb-custom-tasmota-v1.4.bin`**) so a **fresh UART flash + Wi‑Fi join** gives the full XY-WFUSB behaviour with **no post-flash GPIO script**.
+
+## What is baked in (v1.4, CfgHolder 8289)
+
+| Default | Value |
+|---------|--------|
+| Module / template | Generic 18, Blakadder XY-WFUSB JSON, **Led1 (288)** on GPIO14 |
+| Runtime GPIO | Button1@4, Relay1@5, Led1@14, LedLink@16 |
+| **SetOption73** | ON — button not wired directly to relay |
+| **SetOption32** | 100 → **10 s** button hold |
+| **Rule1** | Short press → `Power1 toggle`; 10 s hold → `WifiConfig 2` (AP portal); boot → `WifiConfig 4` |
+| FriendlyName | `XY-WFUSB` until you rename per unit |
+| Wi‑Fi SSID | **Not** baked — join from Tasmota AP |
+
+Build in Docker (see [README](https://github.com/stulluk/xy-wfusb)):
+
+```bash
+cd tasmota-build && ./dockerbuild.sh && ./indockerbuild.sh
+```
+
+Flash:
+
+```bash
+cd flash && ERASE_BEFORE=1 ./flash_xy_wfusb.sh /dev/ttyUSB4
+```
+
+**Power tip:** UART **3.3 V** from a dongle is often **not enough for Wi‑Fi**. If the module never opens an AP after flash, strap IO0 off and power the **USB socket from mains** — then join Wi‑Fi from the portal.
+
+## v1.4 fix: USER_BACKLOG order
+
+Early custom builds (v1.0–v1.3) used:
+
+```text
+GPIO4 32; …; Module 18; SetOption73 1; Rule1 1
+```
+
+On **`Reset 4`**, Tasmota reloads firmware defaults: **`Module 18` cleared the GPIO roles** that had just been assigned. Rule1 and SetOption73 survived; **GPIO went back to `None`**.
+
+**v1.4** runs **`Module 18` first**, then GPIO:
+
+```text
+Module 18; GPIO4 32; GPIO5 224; GPIO14 288; GPIO16 544; SetOption73 1; Rule1 1
+```
+
+Verified on **unit #4** (`192.168.1.238`, MAC `64:6c:00`): UART flash + Wi‑Fi only — **Power1, GPIO, Rule1, SetOption73** all correct without `apply_xy_wfusb_tasmota_api.sh`.
+
+## OTA notes (ESP8285 1 MB)
+
+OTA needs a **two-step** upgrade (minimal then full). Pitfalls we hit:
+
+- OTA filenames with **extra dashes** break minimal URL derivation — use **`xywfusb.bin`** / **`xywfusb-minimal.bin.gz`**
+- **`Upgrade 1`** must be sent with a **space**, not `Upgrade%201`
+- Minimal and full builds must be the **same Tasmota version** (15.4.0)
+
+---
+
 # Problem-3: Blakadder template “applied” but no ON/OFF button
 
 [Blakadder’s XY-WFUSB template](https://templates.blakadder.com/sinilink_XY-WFUSB.html) is the right GPIO map. I pasted the JSON via `Template { ... }` and set **Module 18 (Generic)**.
@@ -155,14 +213,25 @@ My older Neo plugs still show **Tasmota 9.2.0**. These Sinilink units run **15.4
 
 That is **not** an incompatibility. **15.4 is appropriate** for this chip. Downgrading to 9.x would be a step backward without fixing the slow web UI or the template/GPIO quirk.
 
-# Lab record (two units)
+# Lab record (four units)
 
-| Unit | MAC (esptool) | DHCP IP (example) | Friendly name |
-|------|---------------|-------------------|---------------|
-| 1 | `C8:2B:96:64:64:FC` | `192.168.1.169` | `XY-WFUSB1` |
-| 2 | `C8:2B:96:64:66:1D` | `192.168.1.176` | `XY-WFUSB2` |
+| Unit | MAC | IP (example) | Firmware | Friendly name |
+|------|-----|--------------|----------|---------------|
+| 1 | `C8:2B:96:64:64:FC` | `192.168.1.169` | custom v1.4 | `XY-WFUSB1` |
+| 2 | `C8:2B:96:64:66:1D` | `192.168.1.176` | stock + API | `XY-WFUSB2` |
+| 3 | `C8:2B:96:64:6A:F0` | `192.168.1.236` | custom v1.0 | `XY-WFUSB3` |
+| 4 | `C8:2B:96:64:6C:00` | `192.168.1.238` | custom v1.4 | `XY-WFUSB4` |
 
-# End-to-end flow
+# End-to-end flow (custom v1.4)
+
+```
+Wire header → IO0 strap → flash xy-wfusb-custom-tasmota-v1.4.bin
+    → remove IO0 strap → USB mains power if needed → Wi‑Fi portal
+    → xy-wfusb-set-friendly-name.sh <IP> XY-WFUSBn
+    → verify button + curl Power1 (no apply script)
+```
+
+# End-to-end flow (legacy stock Tasmota)
 
 ```
 Wire header (RST optional) → IO0 strap → 3V3 + GND → flash tasmota.bin

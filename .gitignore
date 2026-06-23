@@ -1,6 +1,11 @@
 flash/.venv/
 flash/tasmota.bin
-flash/xy-wfusb-custom-tasmota-v1.0.bin
+flash/tasmota-minimal*.bin*
+flash/xy-wfusb-custom-tasmota-v*.bin
+flash/xywfusb*
 flash/__pycache__/
 *.pyc
 .DS_Store
+tasmota-build/.platformio/
+tasmota-build/Tasmota/
+tasmota-build/output/

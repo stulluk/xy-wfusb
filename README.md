@@ -33,41 +33,57 @@ Scripts in this project:
 |------|---------|
 | `flash/setup_env.sh` | Creates a local Python venv and installs **esptool**. |
 | `flash/download_tasmota.sh` | Downloads `tasmota.bin` from the official release channel ([OTA release](https://ota.tasmota.com/tasmota/release/tasmota.bin)). |
-| `flash/flash_xy_wfusb.sh` | Writes firmware to the ESP8266/8285 (prefers **`xy-wfusb-custom-tasmota-v1.0.bin`** if present). |
-| `flash/apply_xy_wfusb_tasmota_api.sh` | **Legacy:** HTTP API GPIO/template apply (not needed with custom firmware). |
-| `flash/xy-wfusb-set-friendly-name.sh` | Sets per-unit **`FriendlyName1`** / **`DeviceName`** (e.g. `XY-WFUSB3`). |
+| `flash/flash_xy_wfusb.sh` | Writes firmware to the ESP8266/8285 (prefers **`xy-wfusb-custom-tasmota-v1.4.bin`** if present). |
+| `flash/apply_xy_wfusb_tasmota_api.sh` | **Legacy (stock firmware only):** HTTP API GPIO/template apply. **Not needed** with custom v1.4+ on fresh flash or `Reset 4`. |
+| `flash/xy-wfusb-set-friendly-name.sh` | Sets per-unit **`FriendlyName1`** / **`DeviceName`** (e.g. `XY-WFUSB4`). |
 
-### Recommended: custom firmware (`xy-wfusb-custom-tasmota-v1.0.bin`)
+### Recommended: custom firmware (`xy-wfusb-custom-tasmota-v1.4.bin`)
 
 Build (Docker, no host packages):
 
 ```bash
 cd tasmota-build
 ./dockerbuild.sh          # once
-./indockerbuild.sh        # produces ../flash/xy-wfusb-custom-tasmota-v1.0.bin
+./indockerbuild.sh        # produces ../flash/xy-wfusb-custom-tasmota-v1.4.bin
 ```
 
-**Baked into firmware (Tasmota v15.4.0 base, `user_config_override.h`):**
+**Baked into firmware (Tasmota v15.4.0 base, `user_config_override.h`, CfgHolder **8289**):**
 
 | Setting | Value |
 |---------|--------|
 | Module / template | Generic **USER_TEMPLATE** (Blakadder XY-WFUSB, **Led1** on GPIO14) |
-| GPIO | Button1@4, Relay1@5, Led1@14, LedLink@16 |
-| FriendlyName default | `XY-WFUSB` |
+| Runtime GPIO | Button1@4, Relay1@5, Led1@14, LedLink@16 via **`USER_BACKLOG`** on first boot / reset |
+| **SetOption73** | **ON** — physical button decoupled from relay; Rule1 handles short press |
+| FriendlyName default | `XY-WFUSB` (rename per unit after join) |
 | Button hold | **10 s** (`KEY_HOLD_TIME` 100) |
-| Rule1 | Hold → `WifiConfig 2` (AP portal); boot → `WifiConfig 4` (retry) |
+| Rule1 | Short press (`state=10`) → `Power1 toggle`; hold 10 s → `WifiConfig 2`; boot → `WifiConfig 4` |
 | Wi‑Fi SSID | **Not baked** — join via Tasmota AP on first boot |
 
-Flash only (no `apply_xy_wfusb_tasmota_api.sh`):
+**v1.4 fix:** `USER_BACKLOG` order is **`Module 18` first**, then GPIO commands. Setting GPIO before `Module 18` caused pins to reset to `None` after `Reset 4` (v1.3 and earlier).
+
+Flash + Wi‑Fi only (no `apply_xy_wfusb_tasmota_api.sh`):
 
 ```bash
 cd flash
 ./setup_env.sh            # once
-./flash_xy_wfusb.sh /dev/serial-ws6
-./xy-wfusb-set-friendly-name.sh <dhcp-ip> XY-WFUSB3   # optional per-unit label
+ERASE_BEFORE=1 ./flash_xy_wfusb.sh /dev/ttyUSB4   # example port
+# Remove IO0 strap; power from USB mains if UART 3V3 is weak for Wi‑Fi
+./xy-wfusb-set-friendly-name.sh <dhcp-ip> XY-WFUSB4
 ```
 
-Stock `tasmota.bin` fallback: `BIN=./tasmota.bin ./flash_xy_wfusb.sh` after `./download_tasmota.sh`.
+**OTA (ESP8285 1 MB):** two-step — host **`xywfusb-minimal.bin.gz`** then **`xywfusb.bin.gz`** (no dashes in filename; build minimal with `pio run -e tasmota-minimal`). Use **`Upgrade 1`** with a space, not `Upgrade%201`. Match minimal and full **Tasmota version** (15.4.0).
+
+Stock `tasmota.bin` fallback: `BIN=./tasmota.bin ./flash_xy_wfusb.sh` after `./download_tasmota.sh` — then you still need **`apply_xy_wfusb_tasmota_api.sh`**.
+
+### Firmware version history (custom build)
+
+| Version | CfgHolder | Notes |
+|---------|-----------|--------|
+| v1.0 | 8285 | USER_TEMPLATE + Rule1; GPIO needed API script |
+| v1.1 | 8286 | Added USER_BACKLOG (GPIO order wrong for reset) |
+| v1.2 | 8287 | Rule1 `state=10` toggle for SetOption73 button |
+| v1.3 | 8288 | SetOption73 in USER_BACKLOG |
+| **v1.4** | **8289** | **Module 18 before GPIO in USER_BACKLOG** — fresh UART flash and `Reset 4` work without API script |
 
 Typical sequence (legacy stock firmware):
 
@@ -177,12 +193,14 @@ Repeat the same wiring and script flow for every new board.
 
 **What we actually flashed and configured (lab record):**
 
-| Unit | esptool MAC (example) | DHCP IP (example) | Web / `DeviceName` label |
-|------|------------------------|-------------------|---------------------------|
-| 1st | `C8:2B:96:64:64:FC` | `192.168.1.169` | `XY-WFUSB1` |
-| 2nd | `C8:2B:96:64:66:1D` | `192.168.1.176` | `XY-WFUSB2` |
+| Unit | esptool MAC | DHCP IP (example) | Firmware | Web / `DeviceName` |
+|------|-------------|-------------------|----------|---------------------|
+| 1 | `C8:2B:96:64:64:FC` | `192.168.1.169` | custom v1.4 (OTA) | `XY-WFUSB1` |
+| 2 | `C8:2B:96:64:66:1D` | `192.168.1.176` | stock + API script | `XY-WFUSB2` |
+| 3 | `C8:2B:96:64:6A:F0` | `192.168.1.236` | custom v1.0 UART | `XY-WFUSB3` |
+| 4 | `C8:2B:96:64:6C:00` | `192.168.1.238` | custom v1.4 UART | `XY-WFUSB4` |
 
-Second-unit flash used the **same** `tasmota.bin`, **same** `flash_xy_wfusb.sh` parameters (`1MB`, `dout`, `40m`), and the **same** `apply_xy_wfusb_tasmota_api.sh` payload; only the **IP** and **friendly name** differed.
+Unit **#4** verified **without** `apply_xy_wfusb_tasmota_api.sh`: GPIO, Rule1, SetOption73/32, and Power1 worked immediately after UART flash + Wi‑Fi join.
 
 **One-liner after Wi‑Fi (replace IP and label):**
 
@@ -203,13 +221,13 @@ Firmware used here is **Tasmota 15.4.x** and runs normally on **ESP8285**. Older
 ## 10. High-level flow (text)
 
 ```
-Wire header (RST optional) → IO0 strap → power → esptool flashes tasmota.bin
+Wire header (RST optional) → IO0 strap → power → esptool flashes xy-wfusb-custom-tasmota-v1.4.bin
     → if sync fails: re-check crossed TX/RX
-    → remove IO0 strap → Wi‑Fi setup (note DHCP IP)
-    → apply_xy_wfusb_tasmota_api.sh <IP>
+    → remove IO0 strap → power from USB mains if UART 3V3 is weak
+    → Wi‑Fi setup (note DHCP IP)
     → xy-wfusb-set-friendly-name.sh <IP> <LABEL>
-    → verify (section 11)
-    → optional LED tweak (Led1 / Led_i1)
+    → verify (section 11) — no apply script on v1.4+
+    → optional LED tweak (Led1 / Led_i1) if hardware differs
 ```
 
 ---
