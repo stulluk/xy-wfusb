@@ -1,0 +1,27 @@
+diff --git a/tasmota/tasmota_support/support_tasmota.ino b/tasmota/tasmota_support/support_tasmota.ino
+index d14aaa2..fa9df5b 100644
+--- a/tasmota/tasmota_support/support_tasmota.ino
++++ b/tasmota/tasmota_support/support_tasmota.ino
+@@ -1504,9 +1504,20 @@ void Every250mSeconds(void)
+ #else // standard OTA over HTTP
+           WiFiClient OTAclient;
+           ESPhttpUpdate.rebootOnUpdate(false);
+-          ota_result = (HTTP_UPDATE_FAILED != ESPhttpUpdate.update(OTAclient, full_ota_url, version));
++          // XY-WFUSB Plan B: distinguish real flash vs 304 Not Modified.
++          HTTPUpdateResult xy_ota = ESPhttpUpdate.update(OTAclient, full_ota_url, version);
++          if (HTTP_UPDATE_OK == xy_ota) {
++            ota_result = 1;
++          } else if (HTTP_UPDATE_NO_UPDATES == xy_ota) {
++            ota_result = 0;
++            ota_retry_counter = 0;                       // Do not retry
++            TasmotaGlobal.ota_state_flag = 90;           // Finish without restart
++            AddLog(LOG_LEVEL_INFO, PSTR(D_LOG_UPLOAD "No update (already current)"));
++          } else {
++            ota_result = 0;
++          }
+ #endif
+-          if (!ota_result) {
++          if (!ota_result && (90 != TasmotaGlobal.ota_state_flag)) {
+ #ifndef FIRMWARE_MINIMAL
+             int ota_error = ESPhttpUpdate.getLastError();
+             DEBUG_CORE_LOG(PSTR("OTA: Error %d"), ota_error);

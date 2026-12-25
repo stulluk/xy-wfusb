@@ -1,0 +1,31 @@
+--- a/tasmota/tasmota_support/settings.ino
++++ b/tasmota/tasmota_support/settings.ino
+@@ -859,7 +859,28 @@ void SettingsLoad(void) {
+     } else
+ #endif  // USE_UFILESYS
+     {
++      // XY-WFUSB: keep STA SSID/password across CFG_HOLDER bumps so OTA can
++      // reload baked GPIO/ADS defaults without forcing Wi-Fi re-provisioning.
++      char xy_ssid1[33] = {0};
++      char xy_pwd1[65] = {0};
++      char xy_ssid2[33] = {0};
++      char xy_pwd2[65] = {0};
++      bool xy_keep_wifi = (0 != settings_location);
++      if (xy_keep_wifi) {
++        strlcpy(xy_ssid1, SettingsText(SET_STASSID1), sizeof(xy_ssid1));
++        strlcpy(xy_pwd1, SettingsText(SET_STAPWD1), sizeof(xy_pwd1));
++        strlcpy(xy_ssid2, SettingsText(SET_STASSID2), sizeof(xy_ssid2));
++        strlcpy(xy_pwd2, SettingsText(SET_STAPWD2), sizeof(xy_pwd2));
++      }
+       SettingsDefault();
++      if (xy_keep_wifi && (xy_ssid1[0] != '\0')) {
++        SettingsUpdateText(SET_STASSID1, xy_ssid1);
++        SettingsUpdateText(SET_STAPWD1, xy_pwd1);
++        SettingsUpdateText(SET_STASSID2, xy_ssid2);
++        SettingsUpdateText(SET_STAPWD2, xy_pwd2);
++        SettingsSave(2);
++        AddLog(LOG_LEVEL_INFO, PSTR(D_LOG_CONFIG "XY-WFUSB kept WiFi SSID after CFG_HOLDER reset"));
++      }
+     }
+   }
+   settings_crc32 = GetSettingsCrc32();
