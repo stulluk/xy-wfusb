@@ -1,0 +1,15 @@
+rlúÿrﬂå#‚n¿‡åÇÏpå<éÇﬂÏ8íﬂ«‹‰lpÚnn‰Ñ;Únƒú‰b„$ârrpÚn‡√‹‡Ç«¿lÄåú¿Äb¿n‚„n¿‰êb¿ƒ>~ÚnÓƒ¡åél`ê‹#Çn¿rnréíﬂ;ƒ¿?«;àrﬂ€n¿é‡b‹¿l`«lúl‡‚lú;¸Çnƒb‡
+00:00:00.001 HDW: ESP8285N08
+[2026-09-27 23:06:47.021] 00:00:00.050 CFG: Loaded from flash at F6, Count 854
+[2026-09-27 23:06:47.065] 00:00:00.073 Project xy-wfusb - XY-WFUSB1 Version 15.4.0(tasmota)-2.7.8(2026-06-23T17:15:23)
+[2026-09-27 23:06:48.665] 00:00:01.001 WIF: Connecting to AP1 STEW-24 Channel 6 BSSId E4:4E:12:4A:76:B9 in mode 11n as xy-wfusb-6464FC-1276...
+[2026-09-27 23:06:50.190] 00:00:02.517 WIF: Connected
+[2026-09-27 23:06:50.454] 00:00:02.769 HTP: Web server active on xy-wfusb-6464FC-1276 with IP address 192.168.1.169
+[2026-09-27 23:06:51.478] 21:06:50.456 RSL: INFO1 = {"Info1":{"Module":"Generic","Version":"15.4.0(tasmota)","FallbackTopic":"cmnd/DVES_6464FC_fb/","GroupTopic":"cmnd/tasmotas/"}}
+[2026-09-27 23:06:51.528] 21:06:50.468 RSL: INFO2 = {"Info2":{"WebServerMode":"Admin","Hostname":"xy-wfusb-6464FC-1276","IPAddress":"192.168.1.169"}}
+[2026-09-27 23:06:51.531] 21:06:50.478 RSL: INFO3 = {"Info3":{"RestartReason":"Power On","BootCount":88}}
+[2026-09-27 23:06:51.531] 21:06:50.485 RSL: RESULT = {"POWER":"ON"}
+[2026-09-27 23:06:51.534] 21:06:50.487 RSL: POWER = ON
+[2026-09-27 23:06:51.542] 21:06:50.518 RUL: SYSTEM#BOOT performs 'wificonfig 4'
+[2026-09-27 23:06:51.563] 21:06:50.521 RSL: RESULT = {"WifiConfig":{"4":"Retry"}}
+[2026-09-27 23:06:55.946] 21:06:55.279 RSL: STATE = {"Time":"2026-09-27T21:06:55","Uptime":"0T00:00:10","UptimeSec":10,"Heap":27,"SleepMode":"Dynamic","Sleep":50,"LoadAvg":19,"MqttCount":0,"POWER":"ON","Wifi":{"AP":1,"SSId":"STEW-24","BSSId":"E4:4E:12:4A:76:B9","Channel":6,"Mode":"11n","RSSI":72,"Signal":-64,"LinkCount":1,"Downtime":"0T00:00:04"},"Hostname":"xy-wfusb-6464FC-1276","IPAddress":"192.168.1.169"}

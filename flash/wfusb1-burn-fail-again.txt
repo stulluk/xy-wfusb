@@ -1,0 +1,100 @@
+stulluk amdpc /media/KINGDATA/DREJO-PROJECTS/xy-wfusb/flash (main) $  wfusb1-off
+{"POWER":"OFF"}stulluk amdpc /media/KINGDATA/DREJO-PROJECTS/xy-wfusb/flash (main) $  wfusb1-on
+{"POWER":"ON"}stulluk amdpc /media/KINGDATA/DREJO-PROJECTS/xy-wfusb/flash (main) $  ERASE_BEFORE=1 ESPTOOL_BEFORE=no_reset CONNECT_ATTEMPTS=20   ./flash_xy_wfusb.sh /dev/serial-ws7
+Serial:    /dev/serial-ws7
+Firmware:  /media/KINGDATA/DREJO-PROJECTS/xy-wfusb/flash/xy-wfusb-custom-tasmota-v1.5.bin
+Chip:      esp8266
+Flash sz:  1MB mode=dout freq=40m
+esptool:   --before no_reset --after hard_reset --connect-attempts 20
+
+Erasing flash...
+esptool.py v4.12.0
+Serial port /dev/serial-ws7
+WARNING: Pre-connection option "no_reset" was selected. Connection may fail if the chip is not in bootloader or flasher stub mode.
+Connecting.......................................................................................................
+
+A fatal error occurred: Failed to connect to ESP8266: No serial data received.
+For troubleshooting steps visit: https://docs.espressif.com/projects/esptool/en/latest/troubleshooting.html
+stulluk amdpc /media/KINGDATA/DREJO-PROJECTS/xy-wfusb/flash (main) $  ERASE_BEFORE=1 ESPTOOL_BEFORE=no_reset CONNECT_ATTEMPTS=20   ./flash_xy_wfusb.sh /dev/serial-ws7
+Serial:    /dev/serial-ws7
+Firmware:  /media/KINGDATA/DREJO-PROJECTS/xy-wfusb/flash/xy-wfusb-custom-tasmota-v1.5.bin
+Chip:      esp8266
+Flash sz:  1MB mode=dout freq=40m
+esptool:   --before no_reset --after hard_reset --connect-attempts 20
+
+Erasing flash...
+esptool.py v4.12.0
+Serial port /dev/serial-ws7
+WARNING: Pre-connection option "no_reset" was selected. Connection may fail if the chip is not in bootloader or flasher stub mode.
+Connecting.......................................................................................................
+
+A fatal error occurred: Failed to connect to ESP8266: No serial data received.
+For troubleshooting steps visit: https://docs.espressif.com/projects/esptool/en/latest/troubleshooting.html
+stulluk amdpc /media/KINGDATA/DREJO-PROJECTS/xy-wfusb/flash (main) $  picocom -b 115200 --omap crcrlf --echo yes /dev/serial-ws7 
+picocom v2024-07
+
+port is        : /dev/serial-ws7
+flowcontrol    : none
+baudrate is    : 115200
+parity is      : none
+databits are   : 8
+stopbits are   : 1
+txdelay is     : 0 ns
+escape is      : C-a
+local echo is  : yes
+noinit is      : no
+noreset is     : no
+hangup is      : no
+nolock is      : no
+send_cmd is    : sz -vv
+receive_cmd is : rz -vv -E
+imap is        : 
+omap is        : crcrlf,
+emap is        : crcrlf,delbs,
+logfile is     : none
+initstring     : none
+exit_after is  : not set
+exit is        : no
+minimal cmds is: no
+
+Type [C-a] [C-h] to see available commands
+Terminal ready
+�rl��r��#�n���
+              �
+               ��p�<����8��ǒ��lp
+
+                                �nn��;�nĒ��
+
+                                           b�$�rrrl��r��c�n�
+                                                            �
+                                                             ��p�<����8��ǒ��lp
+
+                                                                              �nn��;�nĒ��
+
+                                                                                         b�$�rrp�n��܀
+                                                                                                     ����l����
+                                                                                                              �
+                                                                                                               b�n��n���
+                                                                                                                        �
+                                                                                                                         b�ľ~�n�����l`��#�n�rnr���;��
+                                                                                                                                                     ?
+                                                                                                                                                      �r�ےn���b��l`�l�l�
+                                                                                                                                                                        �l�;��n�b�
+00:00:00.002 HDW: ESP8285N08
+00:00:00.051 CFG: Loaded from flash at F8, Count 860
+00:00:00.073 Project xy-wfusb - XY-WFUSB1 Version 15.4.0(tasmota)-2.7.8(2026-06-23T17:15:23)
+00:00:01.001 WIF: Connecting to AP1 STEW-24 Channel 6 BSSId E4:4E:12:4A:76:B9 in mode 11n as xy-wfusb-6464FC-1276...
+00:00:02.510 WIF: Connected
+00:00:02.761 HTP: Web server active on xy-wfusb-6464FC-1276 with IP address 192.168.1.169
+12:23:20.508 RSL: INFO1 = {"Info1":{"Module":"Generic","Version":"15.4.0(tasmota)","FallbackTopic":"cmnd/DVES_6464FC_fb/","GroupTopic":"cmnd/tasmotas/"}}
+12:23:20.519 RSL: INFO2 = {"Info2":{"WebServerMode":"Admin","Hostname":"xy-wfusb-6464FC-1276","IPAddress":"192.168.1.169"}}
+12:23:20.529 RSL: INFO3 = {"Info3":{"RestartReason":"Power On","BootCount":92}}
+12:23:20.537 RSL: RESULT = {"POWER":"ON"}
+12:23:20.538 RSL: POWER = ON
+12:23:20.569 RUL: SYSTEM#BOOT performs 'wificonfig 4'
+12:23:20.572 RSL: RESULT = {"WifiConfig":{"4":"Retry"}}
+12:23:25.207 RSL: STATE = {"Time":"2026-09-28T12:23:25","Uptime":"0T00:00:10","UptimeSec":10,"Heap":27,"SleepMode":"Dynamic","Sleep":50,"LoadAvg":19,"MqttCount":0,"POWER":"ON","Wifi":{"AP":1,"SSId":"STEW-24","BSSId":"E4:4E:12:4A:76:B9","Channel":6,"Mode":"11n","RSSI":98,"Signal":-51,"LinkCount":1,"Downtime":"0T00:00:04"},"Hostname":"xy-wfusb-6464FC-1276","IPAddress":"192.168.1.169"}
+Status 2
+12:23:30.525 CMD: Status 2
+12:23:30.530 RSL: STATUS2 = {"StatusFWR":{"Version":"15.4.0(tasmota)","BuildDateTime":"2026-06-23T17:15:23","Boot":31,"Core":"2.7.8","SDK":"2.2.2-dev(38a443e)","CpuFrequency":80,"Hardware":"ESP8285N08","CR":"379/699"}}
+
