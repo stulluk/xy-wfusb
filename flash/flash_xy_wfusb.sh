@@ -26,10 +26,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 PORT="${1:-/dev/serial-ws6}"
-CUSTOM_BIN="${SCRIPT_DIR}/xy-wfusb-custom-tasmota-v1.4.bin"
 STOCK_BIN="${SCRIPT_DIR}/tasmota.bin"
 if [[ -z "${BIN:-}" ]]; then
-  if [[ -f "${SCRIPT_DIR}/xy-wfusb-custom-tasmota-v1.4.bin" ]]; then
+  if [[ -f "${SCRIPT_DIR}/xy-wfusb-custom-tasmota-v1.7.bin" ]]; then
+    BIN="${SCRIPT_DIR}/xy-wfusb-custom-tasmota-v1.7.bin"
+  elif [[ -f "${SCRIPT_DIR}/xy-wfusb-custom-tasmota-v1.6-test.bin" ]]; then
+    BIN="${SCRIPT_DIR}/xy-wfusb-custom-tasmota-v1.6-test.bin"
+  elif [[ -f "${SCRIPT_DIR}/xy-wfusb-custom-tasmota-v1.5.bin" ]]; then
+    BIN="${SCRIPT_DIR}/xy-wfusb-custom-tasmota-v1.5.bin"
+  elif [[ -f "${SCRIPT_DIR}/xy-wfusb-custom-tasmota-v1.4.bin" ]]; then
     BIN="${SCRIPT_DIR}/xy-wfusb-custom-tasmota-v1.4.bin"
   elif [[ -f "${SCRIPT_DIR}/xy-wfusb-custom-tasmota-v1.3.bin" ]]; then
     BIN="${SCRIPT_DIR}/xy-wfusb-custom-tasmota-v1.3.bin"

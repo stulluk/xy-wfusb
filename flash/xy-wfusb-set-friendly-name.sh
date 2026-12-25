@@ -1,17 +1,25 @@
 #!/usr/bin/env bash
-# Set Tasmota web UI labels (FriendlyName1 + DeviceName) and verify via Status 0.
+# Set the per-unit identity and verify it via Status 0.
+#
+# Writes FriendlyName1, DeviceName, and Hostname to the same label
+# (for example wfusb1). Hostname makes the plug reboot and announce that
+# name on DHCP. This custom build sets MQTT_USE false, so the Topic
+# command does not exist; Status.Topic stays the compiled MAC suffix.
+#
+# Pi-hole static dhcp-host names are separate. Set those to the same label
+# or the scanner shows the static name instead of the plug hostname.
 #
 # Usage:
-#   ./xy-wfusb-set-friendly-name.sh [HOST_OR_IP] [FRIENDLY_NAME]
+#   ./xy-wfusb-set-friendly-name.sh [HOST_OR_IP] [NAME]
 #
-# Defaults: HOST_OR_IP 192.168.1.169, FRIENDLY_NAME XY-WFUSB1
+# Defaults: HOST_OR_IP 192.168.1.171, NAME wfusb1
 # Override defaults with env before calling: TASMOTA_HOST TASMOTA_FRIENDLY_NAME
 #
 # Requires: curl, python3 (verification JSON parse).
 set -euo pipefail
 
-HOST="${TASMOTA_HOST:-192.168.1.169}"
-NAME="${TASMOTA_FRIENDLY_NAME:-XY-WFUSB1}"
+HOST="${TASMOTA_HOST:-192.168.1.171}"
+NAME="${TASMOTA_FRIENDLY_NAME:-wfusb1}"
 if [[ "${#}" -ge 1 ]]; then
   HOST="$1"
 fi
@@ -21,28 +29,41 @@ fi
 
 BASE="http://${HOST}/cm"
 
-if ! LC_ALL=C printf '%s' "${NAME}" | grep -qxE '^[[:alnum:][:space:]_.-]+$'; then
-  echo "Friendly name must match [A-Za-z0-9 ._-]+ (no shells metachars)." >&2
+# Hostname and DNS label: letters, digits, hyphen, 1..32, no leading/trailing hyphen.
+if ! LC_ALL=C printf '%s' "${NAME}" | grep -qxE '^[A-Za-z0-9]([A-Za-z0-9-]{0,30}[A-Za-z0-9])?$'; then
+  echo "Name must be a hostname label: [A-Za-z0-9-], 1-32 chars, no leading or trailing hyphen." >&2
   exit 1
 fi
 
 get() {
   local cmnd="$1"
-  curl -sS --max-time 45 -G "$BASE" --data-urlencode "cmnd=${cmnd}"
+  curl -sS --max-time 15 -G "$BASE" --data-urlencode "cmnd=${cmnd}"
 }
 
 echo "Target: ${BASE}"
-echo "Setting FriendlyName1 and DeviceName to: ${NAME}"
+echo "Setting FriendlyName1, DeviceName, and Hostname to: ${NAME}"
+echo "Topic is not set: this firmware builds with MQTT off."
 
 get "Backlog FriendlyName1 ${NAME}; DeviceName ${NAME}"
-
 echo
-echo "Waiting for flash/NVS..."
-sleep 2
 
-RESP="$(get 'Status 0')"
+# Hostname restarts the plug. The HTTP call often dies mid-response.
+echo "Setting Hostname (device will reboot)..."
+curl -sS --max-time 8 -G "$BASE" --data-urlencode "cmnd=Hostname ${NAME}" || true
+echo
+
+echo "Waiting for reboot..."
+RESP=""
+for _ in $(seq 1 25); do
+  sleep 2
+  if RESP="$(get 'Status 0' 2>/dev/null)" && [[ -n "${RESP}" ]]; then
+    break
+  fi
+  RESP=""
+done
+
 if [[ -z "${RESP}" ]]; then
-  echo "VERIFY FAIL: empty response from Status 0" >&2
+  echo "VERIFY FAIL: no Status 0 after reboot" >&2
   exit 2
 fi
 
@@ -66,7 +87,8 @@ except json.JSONDecodeError as e:
     print("VERIFY FAIL: invalid JSON from Status 0:", e, file=sys.stderr)
     sys.exit(3)
 
-friends = (d.get("Status") or {}).get("FriendlyName")
+status = d.get("Status") or {}
+friends = status.get("FriendlyName")
 
 if isinstance(friends, list):
     if not friends or friends[0] != name:
@@ -77,14 +99,19 @@ elif isinstance(friends, str):
 else:
     die("FriendlyName missing or strange: {!r}".format(friends))
 
-dev = (d.get("Status") or {}).get("DeviceName") or ""
-
+dev = status.get("DeviceName") or ""
 if dev != name:
     die("DeviceName expected {!r} got {!r}".format(name, dev))
+
+host = (d.get("StatusNET") or {}).get("Hostname") or ""
+if host != name:
+    die("Hostname expected {!r} got {!r}".format(name, host))
 
 print("VERIFY OK:")
 print("  FriendlyName:", friends)
 print("  DeviceName:  ", dev)
+print("  Hostname:    ", host)
+print("  Topic:       ", status.get("Topic"), "(unchanged; MQTT is off)")
 '
 
 echo "(Refresh the web UI to see the label.)"
