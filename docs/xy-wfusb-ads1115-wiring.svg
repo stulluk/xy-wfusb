@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 960 720"
+   width="960"
+   height="720"
+   role="img"
+   aria-labelledby="title desc"
+   version="1.1"
+   id="svg-ads"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <title id="title">XY-WFUSB ADS1115 I2C wiring (header RX/TX)</title>
+  <desc id="desc">
+    Sinilink XY-WFUSB 6-pin header to ADS1115 breakout:
+    GND-GND, 3V3-VDD, board RX (GPIO3) to SDA, board TX (GPIO1) to SCL.
+    ADDR to GND for I2C 0x48. Differential A0-A1=VDDEE, A2-A3=VDDCPU.
+    Disconnect ADS from RX/TX before UART reflash; prefer OTA when ADS stays wired.
+  </desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1a5f7a" />
+    </marker>
+    <style type="text/css"><![CDATA[
+      .bg { fill: #f7f9fb; }
+      .card { fill: #ffffff; stroke: #c5d0da; stroke-width: 2; }
+      .title { font: 700 22px "Segoe UI", system-ui, sans-serif; fill: #15202b; }
+      .sub { font: 400 13px "Segoe UI", system-ui, sans-serif; fill: #445566; }
+      .box-title { font: 700 15px "Segoe UI", system-ui, sans-serif; fill: #15202b; }
+      .pin { font: 600 13px Consolas, "DejaVu Sans Mono", monospace; fill: #15202b; }
+      .pin-muted { font: 600 13px Consolas, "DejaVu Sans Mono", monospace; fill: #8899aa; }
+      .wire-label { font: 600 12px "Segoe UI", system-ui, sans-serif; fill: #1a5f7a; }
+      .ok { font: 700 14px "Segoe UI", system-ui, sans-serif; fill: #0b6b3a; }
+      .note { font: 400 13px "Segoe UI", system-ui, sans-serif; fill: #233; }
+      .small { font: 400 12px "Segoe UI", system-ui, sans-serif; fill: #445566; }
+      .wire { fill: none; stroke: #1a5f7a; stroke-width: 2.5; marker-end: url(#arrow); }
+      .wire-gnd { stroke: #333; }
+      .wire-pwr { stroke: #c45c26; }
+      .wire-i2c { stroke: #0b6b3a; }
+      .pill-ok { fill: #e7f7ee; stroke: #0b6b3a; }
+      .pill-warn { fill: #fff6e5; stroke: #b36b00; }
+      .hdr { fill: #e8eef3; stroke: #9aabbb; }
+      .analog { fill: #f3eef8; stroke: #6b4ea2; }
+    ]]></style>
+  </defs>
+
+  <rect class="bg" width="960" height="720" rx="12" />
+  <text class="title" x="32" y="40">XY-WFUSB � ADS1115 wiring (I2C on header RX/TX)</text>
+  <text class="sub" x="32" y="62">Normal use: share programming header GND / 3V3 / RX / TX. UART reflash: unplug ADS from RX+TX (or use OTA).</text>
+
+  <!-- WFUSB box -->
+  <rect class="card" x="40" y="90" width="300" height="420" rx="10" />
+  <text class="box-title" x="58" y="120">XY-WFUSB 6-pin header</text>
+  <text class="small" x="58" y="140">Physical order (silk / our flash SVG)</text>
+
+  <rect class="hdr" x="70" y="160" width="240" height="32" rx="5" />
+  <text class="pin" x="88" y="181">1  GND</text>
+  <rect class="hdr" x="70" y="200" width="240" height="32" rx="5" />
+  <text class="pin" x="88" y="221">2  TX  (ESP GPIO1)</text>
+  <rect class="hdr" x="70" y="240" width="240" height="32" rx="5" />
+  <text class="pin" x="88" y="261">3  RX  (ESP GPIO3)</text>
+  <rect class="hdr" x="70" y="280" width="240" height="32" rx="5" />
+  <text class="pin-muted" x="88" y="301">4  IO0  (not used for ADS)</text>
+  <rect class="hdr" x="70" y="320" width="240" height="32" rx="5" />
+  <text class="pin-muted" x="88" y="341">5  RST  (not used for ADS)</text>
+  <rect class="hdr" x="70" y="360" width="240" height="32" rx="5" />
+  <text class="pin" x="88" y="381">6  3V3 / VCC</text>
+
+  <text class="small" x="58" y="420">I2C roles after firmware config:</text>
+  <text class="pin" x="58" y="442">TX � SCL   �   RX � SDA</text>
+  <text class="small" x="58" y="468">Serial console disabled while I2C owns</text>
+  <text class="small" x="58" y="486">these pins (OTA / HTTP for debug).</text>
+
+  <!-- ADS1115 box -->
+  <rect class="card" x="620" y="90" width="300" height="480" rx="10" />
+  <text class="box-title" x="638" y="120">ADS1115 breakout</text>
+  <text class="small" x="638" y="140">Adafruit-style 10-pin � addr 0x48</text>
+
+  <rect class="hdr" x="650" y="160" width="240" height="28" rx="5" />
+  <text class="pin" x="668" y="179">VDD</text>
+  <rect class="hdr" x="650" y="194" width="240" height="28" rx="5" />
+  <text class="pin" x="668" y="213">GND</text>
+  <rect class="hdr" x="650" y="228" width="240" height="28" rx="5" />
+  <text class="pin" x="668" y="247">SCL</text>
+  <rect class="hdr" x="650" y="262" width="240" height="28" rx="5" />
+  <text class="pin" x="668" y="281">SDA</text>
+  <rect class="hdr" x="650" y="296" width="240" height="28" rx="5" />
+  <text class="pin" x="668" y="315">ADDR � GND (0x48)</text>
+  <rect class="hdr" x="650" y="330" width="240" height="28" rx="5" />
+  <text class="pin-muted" x="668" y="349">ALRT  (leave open)</text>
+
+  <rect class="analog" x="650" y="372" width="240" height="28" rx="5" />
+  <text class="pin" x="668" y="391">A0  </text>
+  <rect class="analog" x="650" y="406" width="240" height="28" rx="5" />
+  <text class="pin" x="668" y="425">A1    diff = VDDEE</text>
+  <rect class="analog" x="650" y="440" width="240" height="28" rx="5" />
+  <text class="pin" x="668" y="459">A2  </text>
+  <rect class="analog" x="650" y="474" width="240" height="28" rx="5" />
+  <text class="pin" x="668" y="493">A3    diff = VDDCPU</text>
+
+  <text class="small" x="638" y="530">Keep AIN within VDD (�0.3 V). PGA default</text>
+  <text class="small" x="638" y="548">�6.144 V (Sensor12 D0) unless you change gain.</text>
+
+  <!-- Wires -->
+  <!-- GND -->
+  <path class="wire wire-gnd" d="M 310 176 C 430 176, 520 208, 650 208" />
+  <text class="wire-label" x="400" y="168" fill="#333">GND � GND</text>
+  <!-- TX -> SCL -->
+  <path class="wire wire-i2c" d="M 310 216 C 430 216, 520 242, 650 242" />
+  <text class="wire-label" x="360" y="208" fill="#0b6b3a">TX (GPIO1) � SCL</text>
+  <!-- RX -> SDA -->
+  <path class="wire wire-i2c" d="M 310 256 C 430 256, 520 276, 650 276" />
+  <text class="wire-label" x="360" y="292" fill="#0b6b3a">RX (GPIO3) � SDA</text>
+  <!-- 3V3 -> VDD -->
+  <path class="wire wire-pwr" d="M 310 376 C 430 376, 520 174, 650 174" />
+  <text class="wire-label" x="400" y="360" fill="#c45c26">3V3 � VDD</text>
+  <!-- ADDR strap on ADS side -->
+  <path class="wire wire-gnd" d="M 890 310 C 920 310, 920 208, 890 208" marker-end="url(#arrow)" />
+  <text class="wire-label" x="900" y="255" fill="#333" transform="rotate(90 900 255)">ADDR�GND</text>
+
+  <!-- Callouts -->
+  <rect class="pill-ok" x="40" y="540" width="540" height="70" rx="10" />
+  <text class="ok" x="58" y="568">OK: RX�SDA, TX�SCL is valid on ESP8285</text>
+  <text class="note" x="58" y="590">Any GPIO can bit-bang I2C in Tasmota. IO0 stays free for rare UART download.</text>
+
+  <rect class="pill-warn" x="40" y="625" width="880" height="70" rx="10" />
+  <text class="ok" x="58" y="653" fill="#b36b00">UART reflash with ADS attached will fail / corrupt bus</text>
+  <text class="note" x="58" y="675">Unplug SDA+SCL (or whole ADS) before esptool, or use OTA and leave the ADC wired.</text>
+</svg>

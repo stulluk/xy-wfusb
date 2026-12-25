@@ -44,6 +44,10 @@ On the board there is a **6-pin** programming header. I connected everything **e
 
 **Important:** IO0-to-GND alone is not enough — you still need **3.3 V** on VCC. Without power, esptool will sit there forever with *No serial data received*.
 
+## Flash programming wiring diagram
+
+See the repo SVG (correct crossed TX/RX, 3V3, IO0 strap): [`docs/xy-wfusb-uart-flash-wiring.svg`](../docs/xy-wfusb-uart-flash-wiring.svg) — also embedded on the [drejo.com write-up](https://drejo.com/blog/sinilink-xy-wfusb-tasmota/).
+
 # Problem-1: esptool cannot connect
 
 First flash attempt failed. esptool sent sync bytes; **nothing came back** on RX.
@@ -74,6 +78,26 @@ cd flash
 ```
 
 After flash: **remove IO0–GND strap**, power-cycle, join Wi-Fi from the Tasmota AP portal.
+
+# Problem-1b: “Serial TX is broken” (minicom) — but esptool just worked
+
+Later bring-up of another unit (custom **v1.5**) looked like a dead TX pin:
+
+- Boot log at **115200** was fine (board → PC).
+- **esptool** flash succeeded (PC → board in download mode).
+- **minicom** typing `Status 2` + Enter did nothing — flow control Off, wiring continuity OK.
+
+## Cause: CR vs LF
+
+Tasmota’s serial console only completes a command on **`\n` (LF)**. **minicom** Enter usually sends only **`\r` (CR)**. Not a security feature — line-ending mismatch. **Ctrl+J** (LF) works; leftover CR-only attempts can yield weird `CMD: ss 2Status 2` / `Unknown` once LF finally arrives.
+
+## Solution: picocom
+
+```bash
+picocom -b 115200 --omap crcrlf --echo /dev/serial-ws7
+```
+
+`--omap crcrlf` maps Enter to CR+LF; `--echo` enables local echo. Exit with Ctrl-A Ctrl-X. Then `Status 2` should print `CMD:` + `STATUS2` JSON.
 
 # Problem-2: web UI almost unusable
 
