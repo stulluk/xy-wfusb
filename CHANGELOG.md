@@ -29,6 +29,13 @@ Base Tasmota: **v15.4.0**. Binary names: `flash/xy-wfusb-custom-tasmota-vX.Y.bin
   also passed, and the blue LED was confirmed by eye on that build.
 - WFUSB4 (1 MB): OTA from v1.8 kept all settings; relay, restart and 304 check OK.
 
+### Added
+- Upper-MB build for the one board with a faulty first 1 MB of flash (`wfusb10`):
+  runs from the second 1 MB, no OTA, tag `xywfusb-190-mb2`. See
+  `tasmota-build/upper-mb/README.md`, `indockerbuild-upper-mb.sh`, `flash/flash_upper_mb.py`.
+- `flash_xy_wfusb.sh`: `ERASE_BEFORE=1` now erases inside the write run, so no second
+  power cycle is needed.
+
 ### Not deployed yet
 - Set `latest.tag` on the OTA gate to `xywfusb-190` together with the new binary.
   While the gate still says `xywfusb-180`, a v1.9 board downgrades itself to v1.8

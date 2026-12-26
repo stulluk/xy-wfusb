@@ -160,4 +160,17 @@
 #define USER_BACKLOG \
   "Module 18; GPIO4 32; GPIO5 224; GPIO14 288; GPIO16 544; SetOption73 1; SetOption65 1; Rule1 1"
 
+/* Special build for the one board whose first 1 MB of flash is faulty (see
+   upper-mb/README.md, built by indockerbuild-upper-mb.sh). It runs from the second
+   1 MB and must never update itself: no OTA URL, no boot-time upgrade. */
+#ifdef XY_WFUSB_UPPER_MB
+#undef CODE_IMAGE_STR
+#define CODE_IMAGE_STR "xywfusb-190-mb2"
+#undef OTA_URL
+#define OTA_URL ""
+#undef USER_RULE1
+#define USER_RULE1 \
+  "on button1#state=10 do power1 toggle endon on button1#state=3 do wificonfig 2 endon on system#boot do wificonfig 4 endon"
+#endif
+
 #endif

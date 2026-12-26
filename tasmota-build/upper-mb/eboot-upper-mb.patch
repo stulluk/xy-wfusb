@@ -1,0 +1,67 @@
+--- a/eboot.c	2026-12-26 18:01:10.241717228 +0300
++++ b/eboot.c	2026-12-26 18:01:10.247721329 +0300
+@@ -16,6 +16,8 @@
+ 
+ extern unsigned char _gzip_dict;
+ 
++#define XY_APP_BASE 0x100000
++
+ #define SWRST do { (*((volatile uint32_t*) 0x60000700)) |= 0x80000000; } while(0);
+ 
+ extern void ets_wdt_enable(void);
+@@ -208,48 +210,13 @@
+     bool clear_cmd = false;
+     struct eboot_command cmd;
+ 
+-    print_version(0);
+-
+-    if (eboot_command_read(&cmd) == 0) {
+-        // valid command was passed via RTC_MEM
+-        clear_cmd = true;
+-        ets_putc('@');
+-    } else {
+-        // no valid command found
+-        cmd.action = ACTION_LOAD_APP;
+-        cmd.args[0] = 0;
+-        ets_putc('~');
+-    }
+-
+-    if (cmd.action == ACTION_COPY_RAW) {
+-        ets_putc('c'); ets_putc('p'); ets_putc(':');
+-
+-        ets_wdt_disable();
+-        res = copy_raw(cmd.args[0], cmd.args[1], cmd.args[2], false);
+-        ets_wdt_enable();
+-
+-        ets_putc('0'+res); ets_putc('\n');
+-
+-/** disabled in 2.7.3
+-        // Verify the copy
+-        ets_putc('c'); ets_putc('m'); ets_putc('p'); ets_putc(':');
+-        if (res == 0) {
+-            ets_wdt_disable();
+-            res = copy_raw(cmd.args[0], cmd.args[1], cmd.args[2], true);
+-            ets_wdt_enable();
+-            }
+-        ets_putc('0'+res); ets_putc('\n');
+-**/
+-
+-        if (res == 0) {
+-            cmd.action = ACTION_LOAD_APP;
+-            cmd.args[0] = cmd.args[1];
+-        }
+-    }
+-
+-    if (clear_cmd) {
+-        eboot_command_clear();
+-    }
++    // XY-WFUSB upper-MB board: the first 1 MB of its flash is faulty. Always load the
++    // application from the second 1 MB and ignore copy commands (no OTA on this board).
++    print_version(XY_APP_BASE);
++    (void)clear_cmd;
++    cmd.action = ACTION_LOAD_APP;
++    cmd.args[0] = XY_APP_BASE;
++    ets_putc('^');
+ 
+     if (cmd.action == ACTION_LOAD_APP) {
+         ets_putc('l'); ets_putc('d'); ets_putc('\n');
