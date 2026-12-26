@@ -1,11 +1,11 @@
 /*
-  user_config_override.h — Sinilink XY-WFUSB custom Tasmota v1.8
+  user_config_override.h — Sinilink XY-WFUSB custom Tasmota v1.9
 
   Slim build + Plan B auto-OTA (boot → Upgrade 1). ADS1115/I2C removed.
   OTA gate returns 304 when x-ESP8266-version matches latest.tag;
   firmware treats only HTTP_UPDATE_OK as a real flash (no reboot loop).
 
-  CODE_IMAGE_STR "xywfusb-180" is the deploy tag checked by the OTA gate.
+  CODE_IMAGE_STR "xywfusb-190" is the deploy tag checked by the OTA gate.
  */
 
 #ifndef _USER_CONFIG_OVERRIDE_H_
@@ -27,7 +27,7 @@
 #define FALLBACK_MODULE USER_MODULE
 
 #undef CODE_IMAGE_STR
-#define CODE_IMAGE_STR "xywfusb-180"
+#define CODE_IMAGE_STR "xywfusb-190"
 
 /* Blakadder XY-WFUSB: Button1@4, Relay1@5, Led1@14, LedLink@16 */
 #define USER_TEMPLATE \

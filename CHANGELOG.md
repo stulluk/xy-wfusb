@@ -8,6 +8,34 @@ Base Tasmota: **v15.4.0**. Binary names: `flash/xy-wfusb-custom-tasmota-vX.Y.bin
 
 ---
 
+## [v1.9] — 2026-12-26
+
+**CfgHolder:** `8294` (unchanged, so OTA keeps all settings) · **tag:** `xywfusb-190`
+
+### Fixed
+- The blue link LED (GPIO16) now follows Wi-Fi: lit while connected, blinking while
+  not. Before, it was off after connecting and turned on only as a side effect of the
+  boot OTA check (about 26 s after power-on), because Tasmota forces the link LED on
+  during an OTA check and does not reset it when the check ends without a restart.
+  Patch: `patches/xy-wfusb-link-led-follows-wifi.patch`.
+
+### Build
+- PlatformIO pinned to 6.1.x (`>=6.1,<6.2`): 6.2.0 broke the build with a missing
+  SCons module.
+
+### Verified
+- WFUSB6 (2 MB), erased flash over UART: defaults, Wi-Fi (joined on slot 2), relay, power
+  cycle and the 304 OTA check OK. An OTA update to a build with the same LED fix
+  also passed, and the blue LED was confirmed by eye on that build.
+- WFUSB4 (1 MB): OTA from v1.8 kept all settings; relay, restart and 304 check OK.
+
+### Not deployed yet
+- Set `latest.tag` on the OTA gate to `xywfusb-190` together with the new binary.
+  While the gate still says `xywfusb-180`, a v1.9 board downgrades itself to v1.8
+  about 20 s after boot.
+
+---
+
 ## [v1.8] — 2026-09-28
 
 **CfgHolder:** `8294` · **tag:** `xywfusb-180`

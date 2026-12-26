@@ -1,0 +1,17 @@
+diff --git a/tasmota/tasmota_support/support_tasmota.ino b/tasmota/tasmota_support/support_tasmota.ino
+index fa9df5b..7cdd3b2 100644
+--- a/tasmota/tasmota_support/support_tasmota.ino
++++ b/tasmota/tasmota_support/support_tasmota.ino
+@@ -1362,6 +1362,12 @@ void Every250mSeconds(void)
+       if (200 == TasmotaGlobal.blinks) { TasmotaGlobal.blinks = 0; }  // Disable blink
+     }
+   }
++  // XY-WFUSB: link LED lit while Wi-Fi is up. Stock code leaves it off when connected
++  // and leaves it lit after an OTA check that ends without a restart.
++  if (PinUsed(GPIO_LEDLNK) && Settings->ledstate && !(Settings->ledstate &0x08) &&
++      !(TasmotaGlobal.blinks || TasmotaGlobal.restart_flag || TasmotaGlobal.ota_state_flag)) {
++    SetLedLink(!TasmotaGlobal.global_state.network_down);
++  }
+   if (Settings->ledstate &1 && (PinUsed(GPIO_LEDLNK) || !(TasmotaGlobal.blinks || TasmotaGlobal.restart_flag || TasmotaGlobal.ota_state_flag)) ) {
+     bool tstate = TasmotaGlobal.power & Settings->ledmask;
+ #ifdef ESP8266

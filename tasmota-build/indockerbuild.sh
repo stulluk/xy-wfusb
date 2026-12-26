@@ -8,7 +8,7 @@ cd "$SCRIPT_DIR"
 
 IMAGE="${TASMOTA_BUILD_IMAGE:-xy-wfusb-tasmota-builder:latest}"
 TASMOTA_TAG="${TASMOTA_TAG:-v15.4.0}"
-OUT_NAME="${TASMOTA_OUT_NAME:-xy-wfusb-custom-tasmota-v1.7.bin}"
+OUT_NAME="${TASMOTA_OUT_NAME:-xy-wfusb-custom-tasmota-v1.9.bin}"
 # Use full `tasmota` env: FIRMWARE_LITE strips USE_I2C *after* override include.
 PIO_ENV="${TASMOTA_PIO_ENV:-tasmota}"
 TASMOTA_DIR="$SCRIPT_DIR/Tasmota"
@@ -50,6 +50,7 @@ cp -f user_config_override.h Tasmota/tasmota/user_config_override.h
 cd Tasmota
 git apply /work/patches/xy-wfusb-preserve-wifi-on-cfgholder.patch
 git apply /work/patches/xy-wfusb-ota-ok-only.patch
+git apply /work/patches/xy-wfusb-link-led-follows-wifi.patch
 pio run -e "$PIO_ENV"
 '
 
