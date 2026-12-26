@@ -90,7 +90,7 @@ def main() -> int:
                         "--flash_freq",
                         "40m",
                         "--flash_size",
-                        "1MB",
+                        "detect",
                         "0x0",
                         BIN,
                     ]
