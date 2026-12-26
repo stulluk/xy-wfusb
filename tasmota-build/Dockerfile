@@ -7,6 +7,6 @@ RUN apt-get update \
     build-essential \
   && rm -rf /var/lib/apt/lists/*
 
-RUN pip install --no-cache-dir "platformio>=6.1,<7"
+RUN pip install --no-cache-dir "platformio>=6.1,<6.2"
 
 WORKDIR /work
